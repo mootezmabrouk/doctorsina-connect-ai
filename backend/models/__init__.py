@@ -1,0 +1,8 @@
+"""
+Ensures every model module is imported (and thus registered on Base.metadata)
+as soon as `models` is imported, regardless of what routers/services happen
+to import them elsewhere. Add new model modules here as they're created.
+"""
+from models.connector import Connector, ConnectorVersion, ConnectorLog  # noqa: F401
+from models.import_job import ImportJob, ImportJobRun, ImportValidationRule  # noqa: F401
+from models.export_job import ExportJob, ExportJobRun  # noqa: F401
