@@ -1,7 +1,6 @@
 """
 Module 2 - Pydantic schemas
 """
-import uuid
 from datetime import datetime
 from typing import Optional, Any, Dict, List
 
@@ -24,8 +23,8 @@ class ValidationRuleCreate(ValidationRuleBase):
 
 
 class ValidationRuleOut(ValidationRuleBase):
-    id: uuid.UUID
-    import_job_id: uuid.UUID
+    id: str
+    import_job_id: str
 
     class Config:
         from_attributes = True
@@ -60,7 +59,7 @@ class ImportJobUpdate(BaseModel):
 
 
 class ImportJobOut(ImportJobBase):
-    id: uuid.UUID
+    id: str
     status: ImportJobStatus
     incremental_cursor: Optional[str] = None
     created_by: Optional[str] = None
@@ -74,8 +73,8 @@ class ImportJobOut(ImportJobBase):
 # ---------- Job Run ----------
 
 class ImportJobRunOut(BaseModel):
-    id: uuid.UUID
-    import_job_id: uuid.UUID
+    id: str
+    import_job_id: str
     status: RunStatus
     triggered_by: Optional[str] = None
     started_at: Optional[datetime] = None
