@@ -17,6 +17,18 @@ services:
       timeout: 5s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: doctorsina_rabbitmq
+    ports:
+      - "5672:5672"    # AMQP port - used by the app (RABBITMQ_URL)
+      - "15672:15672"  # Management UI - http://localhost:15672 (guest/guest)
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
   api:
     build: .
     depends_on:
@@ -24,6 +36,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg2://doctorsina:doctorsina@db:5432/doctorsina_connectors
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/%2F
     ports:
       - "8000:8000"
     volumes:
@@ -31,3 +44,4 @@ services:
 
 volumes:
   pgdata:
+  rabbitmq_data:
