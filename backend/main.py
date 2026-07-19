@@ -6,9 +6,11 @@ from routers import connectors
 from routers import import_router
 from routers import export_router
 from routers import sync_router
+from routers import mapping_router
 from services.import_scheduler import start_scheduler, load_all_scheduled_jobs, shutdown_scheduler
 from services.sync_worker import start_sync_worker, stop_sync_worker
 import models  # noqa: F401
+
 
 
 app = FastAPI(
@@ -29,7 +31,7 @@ app.include_router(connectors.router)
 app.include_router(import_router.router)
 app.include_router(export_router.router)
 app.include_router(sync_router.router)
-
+app.include_router(mapping_router.router)
 
 @app.on_event("startup")
 def on_startup():

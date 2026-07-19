@@ -7,3 +7,4 @@ from models.connector import Connector, ConnectorVersion, ConnectorLog  # noqa: 
 from models.import_job import ImportJob, ImportJobRun, ImportValidationRule  # noqa: F401
 from models.export_job import ExportJob, ExportJobRun  # noqa: F401
 from models.sync_event import SyncEvent, SyncEntityState, SyncConflict  # noqa: F401
+from models.field_mapping import MappingFeedback  # noqa: F401
