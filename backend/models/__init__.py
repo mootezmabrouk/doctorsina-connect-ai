@@ -8,3 +8,6 @@ from models.import_job import ImportJob, ImportJobRun, ImportValidationRule  # n
 from models.export_job import ExportJob, ExportJobRun  # noqa: F401
 from models.sync_event import SyncEvent, SyncEntityState, SyncConflict  # noqa: F401
 from models.field_mapping import MappingFeedback  # noqa: F401
+from models.patient import Patient  # noqa: F401
+from models.potential_duplicate import PotentialDuplicate, DuplicateStatus  # noqa: F401
+from models.quality_issue import QualityIssue, QualitySeverity  # noqa: F401

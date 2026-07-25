@@ -9,7 +9,7 @@ Assumes (matching the Module 1 plugin registry pattern):
 If your BaseConnector method is named differently (e.g. `read`, `extract`),
 just rename the one call in `_read_from_connector` below.
 """
-from datetime import datetime
+from datetime import datetime, date
 from typing import Optional, List, Dict, Any
 
 from sqlalchemy.orm import Session
@@ -19,6 +19,9 @@ from models.import_job import (
     ImportJobStatus, RunStatus, ImportMode,
 )
 from models.connector import Connector, gen_uuid  # Module 1 model + shared id helper
+from models.patient import Patient
+from services.duplicate_service import check_and_create_duplicates_for_patient
+from services.quality_service import run_quality_checks_for_patient
 from schemas.import_job import ImportJobCreate, ImportJobUpdate, ValidationRuleCreate
 from services.import_validation import validate_row
 
@@ -181,12 +184,11 @@ def trigger_import_run(db: Session, job_id: str, triggered_by: str = "manual") -
                 error_log.append({"row": read_count, "errors": errors})
                 continue
 
-            # NOTE: actual persistence into `job.target_table` depends on your
-            # target data models (e.g. Patient, Prescription...). Hook the
-            # insert/upsert call in here once those models exist:
-            #
-            #   upsert_into_target(db, job.target_table, row)
-            #
+            # Persist canonical data (like Patients) if target table matches.
+            # Field mappings are stored in job.source_config.
+            field_mappings = job.source_config.get("field_mappings", {}) if job.source_config else {}
+            upsert_into_target(db, job.target_table, row, field_mappings)
+            
             imported_count += 1
 
             if job.mode == ImportMode.INCREMENTAL and job.incremental_field:
@@ -229,3 +231,80 @@ def list_job_runs(db: Session, job_id: str, skip: int = 0, limit: int = 50) -> L
 
 def get_job_run(db: Session, run_id: str) -> Optional[ImportJobRun]:
     return db.query(ImportJobRun).filter(ImportJobRun.id == run_id).first()
+
+
+def parse_date(val: Any) -> Optional[date]:
+    if not val:
+        return None
+    if isinstance(val, date):
+        return val
+    if isinstance(val, datetime):
+        return val.date()
+    # Try parsing string
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y"):
+        try:
+            return datetime.strptime(str(val).strip(), fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def upsert_into_target(db: Session, target_table: str, row: Dict[str, Any], field_mappings: Dict[str, str]):
+    if target_table != "patients":
+        return
+        
+    mapped_data = {}
+    canonical_keys = {"nom", "prenom", "date_naissance", "sexe", "telephone", "email", "cin", "numero_assurance", "adresse"}
+    
+    for raw_key, val in row.items():
+        canonical_key = field_mappings.get(raw_key)
+        if not canonical_key and raw_key.lower() in canonical_keys:
+            canonical_key = raw_key.lower()
+            
+        if canonical_key in canonical_keys:
+            if canonical_key == "date_naissance":
+                mapped_data[canonical_key] = parse_date(val)
+            else:
+                mapped_data[canonical_key] = str(val) if val is not None else None
+
+    if not mapped_data.get("nom") or not mapped_data.get("prenom"):
+        return
+
+    existing_patient = None
+    if mapped_data.get("cin"):
+        existing_patient = db.query(Patient).filter(Patient.cin == mapped_data["cin"]).first()
+    if not existing_patient and mapped_data.get("numero_assurance"):
+        existing_patient = db.query(Patient).filter(Patient.numero_assurance == mapped_data["numero_assurance"]).first()
+        
+    if existing_patient:
+        for k, v in mapped_data.items():
+            if v is not None:
+                setattr(existing_patient, k, v)
+        existing_patient.updated_at = datetime.utcnow()
+        db.commit()
+        db.refresh(existing_patient)
+        patient = existing_patient
+    else:
+        patient = Patient(
+            id=gen_uuid(),
+            nom=mapped_data.get("nom"),
+            prenom=mapped_data.get("prenom"),
+            date_naissance=mapped_data.get("date_naissance"),
+            sexe=mapped_data.get("sexe"),
+            telephone=mapped_data.get("telephone"),
+            email=mapped_data.get("email"),
+            cin=mapped_data.get("cin"),
+            numero_assurance=mapped_data.get("numero_assurance"),
+            adresse=mapped_data.get("adresse")
+        )
+        db.add(patient)
+        db.commit()
+        db.refresh(patient)
+        
+    check_and_create_duplicates_for_patient(db, patient)
+    try:
+        run_quality_checks_for_patient(db, patient)
+    except Exception as e:
+        # Don't let a quality-check failure kill the whole import batch
+        print(f"[quality_service] Failed to run quality checks for patient {patient.id}: {e}")
+    
