@@ -11,3 +11,4 @@ from models.field_mapping import MappingFeedback  # noqa: F401
 from models.patient import Patient  # noqa: F401
 from models.potential_duplicate import PotentialDuplicate, DuplicateStatus  # noqa: F401
 from models.quality_issue import QualityIssue, QualitySeverity  # noqa: F401
+from models.ocr_document import OcrDocument  # noqa: F401

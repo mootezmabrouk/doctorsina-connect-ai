@@ -10,6 +10,7 @@ from routers import mapping_router
 from routers import patients
 from routers import duplicates
 from routers import quality 
+from routers import ocr
 from services.import_scheduler import start_scheduler, load_all_scheduled_jobs, shutdown_scheduler
 from services.sync_worker import start_sync_worker, stop_sync_worker
 import models  # noqa: F401
@@ -38,6 +39,7 @@ app.include_router(mapping_router.router)
 app.include_router(patients.router)
 app.include_router(duplicates.router)
 app.include_router(quality.router)
+app.include_router(ocr.router)
 @app.on_event("startup")
 def on_startup():
     Base.metadata.create_all(bind=engine)

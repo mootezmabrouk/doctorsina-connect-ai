@@ -1,0 +1,6 @@
+nom,prenom,date_naissance,sexe,telephone,email,cin,numero_assurance
+Gharbi,Amine,1985-03-20,M,456,amine.gharbi@example.com,99887766A,INS002
+Jouini,Nadia,1978-11-02,F,21234567,nadia.jouini@example.com,12345678,INS003
+Khemiri,Youssef,1995-07-19,M,98765432,youssef.k@example.com,87654321,INS004
+Bouazizi,Karim,,M,,karim.b@example.com,,INS005
+Ben Ali,Sami,1990-05-14,M,21556677,sami.benali2@example.com,55667788,INS006
