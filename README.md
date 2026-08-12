@@ -1,4 +1,4 @@
-# DoctorSina Connect AI - Module 1
+# DoctorSina Connect AI 
 
 This project is a full-stack data integration platform for managing connectors, import/export jobs, synchronization flows, and data quality checks.
 
