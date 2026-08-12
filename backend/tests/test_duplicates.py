@@ -111,9 +111,9 @@ def test_calculate_similarity_fuzzy_and_weights():
     )
     
     score_diff, criteria_diff = calculate_similarity(p1, p3)
-    # Name weight is 0.4 (score = 1.0 * 0.4 = 0.4), other fields are 0.0
-    # Weighted average should be 0.4
-    assert score_diff == 0.4
+    # Name weight is 0.5 (score = 1.0 * 0.5 = 0.5), other fields are 0.0
+    # Weighted average should be 0.5
+    assert score_diff == 0.5
     assert criteria_diff["dob_match"] is False
     assert criteria_diff["email_match"] is False
     assert criteria_diff["phone_match"] is False

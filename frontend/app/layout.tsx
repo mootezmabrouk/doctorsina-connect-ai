@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import LayoutShell from "@/app/components/LayoutShell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,19 +28,8 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <nav className="border-b bg-white px-8 py-3 flex gap-6">
-          <a href="/connectors" className="font-medium text-gray-700 hover:text-blue-600">
-            Connecteurs
-          </a>
-          <a href="/imports" className="font-medium text-gray-700 hover:text-blue-600">
-            Imports
-          </a>
-          <a href="/exports" className="font-medium text-gray-700 hover:text-blue-600">
-            Exports
-          </a>
-        </nav>
-        {children}
+      <body className="min-h-full flex flex-col bg-[#0b0f19] text-[#f3f4f6]">
+        <LayoutShell>{children}</LayoutShell>
       </body>
     </html>
   );
